@@ -277,7 +277,12 @@
     lastSize = size;
     window.dispatchEvent(new Event("resize"));
   }).observe(stage);
-  for (const type of ["mousedown", "mouseup", "mousemove", "wheel", "keydown", "keyup", "focus", "blur", "mouseenter", "mouseleave"]) {
+  // Touch counts as input too. SDL turns a finger on the canvas into mouse events of its
+  // own, but it also cancels the touch's default action, so the browser sends no mouse
+  // events for it: without the touch and pointer events here, a paused editor never
+  // heard a finger, and on a phone the page seemed to stop responding.
+  for (const type of ["mousedown", "mouseup", "mousemove", "wheel", "keydown", "keyup", "focus", "blur", "mouseenter", "mouseleave",
+                      "touchstart", "touchmove", "touchend", "touchcancel", "pointerdown", "pointermove", "pointerup", "pointercancel"]) {
     canvas.addEventListener(type, wake, { passive: true });
   }
   window.addEventListener("mouseup", wake);
@@ -306,7 +311,7 @@
     ev.preventDefault();
     editor._cm_web_history(k === "y" || ev.shiftKey ? 1 : 0);
   });
-  canvas.addEventListener("mousedown", () => canvas.focus());
+  canvas.addEventListener("pointerdown", () => canvas.focus());   // mouse, finger or pen
   canvas.addEventListener("contextmenu", (ev) => {
     ev.preventDefault();
     if (hasPhoto) openMenu(ev.clientX, ev.clientY);

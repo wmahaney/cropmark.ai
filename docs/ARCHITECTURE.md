@@ -128,8 +128,10 @@ The desktop loop sleeps in `SDL_WaitEventTimeout`. A browser has no blocking wai
 - it drains SDL's event queue and draws once if there was anything;
 - if a frame had no event (and no timed status message is showing), it calls
   `emscripten_pause_main_loop`, and no further frame is requested;
-- the page calls `cm_web_wake` on mouse, wheel, keyboard and focus events on the canvas
-  and on resize, which resumes the loop.
+- the page calls `cm_web_wake` on mouse, wheel, keyboard, focus, touch and pointer
+  events on the canvas and on resize, which resumes the loop. Touch must be on that
+  list: SDL cancels a touch's default action, so the browser sends no mouse events for
+  a finger.
 
 So with a photo open and the mouse still there is no recurring work: the browser check
 counts animation frames and timers over 2.5 seconds and requires zero. A hidden tab

@@ -352,6 +352,24 @@ try {
   await page.waitForFunction(() => window.__ed._cm_web_view(4) === 480, { timeout: 20000 });
   check((await view())[5] === 320, "pasting a photo opens it");
 
+  // ---- a finger: a touch drag on an idle editor draws at once ----
+  // SDL cancels a touch's default action, so the browser sends no mouse events for it;
+  // the page must wake the editor on the touch itself. Touch emulation through the
+  // protocol, not setViewport({ hasTouch }), which would reload the page.
+  await (await page.createCDPSession()).send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+  await page.focus("#canvas"); await key("m");
+  await sleep(1000);                        // idle again: the loop is paused
+  const ta = await at(60, 60), tb = await at(300, 200);
+  const tf0 = await page.evaluate(() => window.__frames);
+  await page.touchscreen.touchStart(ta.px, ta.py);
+  await page.touchscreen.touchMove((ta.px + tb.px) / 2, (ta.py + tb.py) / 2);
+  await page.touchscreen.touchMove(tb.px, tb.py);
+  await page.touchscreen.touchEnd();
+  await sleep(300);
+  const touched = await page.evaluate(() => ({ frames: window.__frames, modified: window.__ed._cm_web_modified() }));
+  check(touched.frames > tf0 && touched.modified === 1, "a touch drag on the idle editor draws a stroke at once" +
+    (touched.modified === 1 ? "" : ": nothing was drawn"));
+
   // ---- nothing went elsewhere, nothing was blocked ----
   const outside = [...new Set(requests.filter((u) => !u.startsWith(base) && !u.startsWith("data:") && !u.startsWith("blob:")))];
   check(outside.length === 0, "no request to any other origin" + (outside.length ? ": " + outside.join(", ") : ""));

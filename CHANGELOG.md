@@ -5,6 +5,14 @@ promise: any release may change the page and what it remembers in the browser.
 
 ## Unreleased
 
+- **Touch works on phones and tablets.** A finger on the picture did nothing, and the
+  page seemed frozen until something else (a resize, a rotation) woke it. SDL turns a
+  touch into mouse events of its own but cancels the browser's, and the page woke the
+  paused editor only on mouse events. It now wakes it on touch and pointer events too.
+  The canvas also tells the browser not to scroll, zoom or show its long-press callout
+  for a finger on the picture, and the page fits the height a phone shows between its
+  bars (`100dvh`).
+- The browser check covers a finger: a touch drag on an idle editor draws at once.
 - **Undo and redo from anywhere on the page.** `Ctrl+Z`, `Ctrl+Y` and `Ctrl+Shift+Z`
   used to work only while the picture had the keyboard; after clicking a button on the
   page, or the page itself, they did nothing. The page now passes them to the editor
